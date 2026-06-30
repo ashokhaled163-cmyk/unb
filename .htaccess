@@ -1,0 +1,44 @@
+# حماية الملفات الحساسة من الوصول المباشر
+# v9.07 - حماية migrate.php و setup.php و install.php من InfinityFree
+
+# منع الوصول المباشر لـ migrate.php (InfinityFree بيحذفه/يحظره)
+<FilesMatch "^(migrate|install)\.php$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# منع الوصول لملفات اللوج
+<FilesMatch "\.(log|sql|bak|backup)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# منع تصفح المجلدات
+Options -Indexes
+
+# حماية ملف config_generated.php (يحتوي على كلمات مرور DB)
+<Files "config_generated.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# حماية ملف .auto_migrated_v9 flag
+<Files ".auto_migrated_v9">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# حماية مجلد includes من الوصول المباشر
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^includes/ - [F,L]
+    RewriteRule ^ajax/([^.]+)\.php$ - [L]
+</IfModule>
+
+# تفعيل ضغط Gzip
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json
+</IfModule>
+
+# تعيين encoding افتراضي
+AddDefaultCharset UTF-8
